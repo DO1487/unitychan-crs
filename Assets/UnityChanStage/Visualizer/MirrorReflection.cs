@@ -177,7 +177,7 @@ public class MirrorReflection : MonoBehaviour
 			if (m_ReflectionTexture)
 				DestroyImmediate(m_ReflectionTexture);
 			m_ReflectionTexture = new RenderTexture(m_TextureSize, m_TextureSize, 16);
-			m_ReflectionTexture.name = "__MirrorReflection" + GetInstanceID();
+			m_ReflectionTexture.name = "__MirrorReflection" + GetEntityId();
 			m_ReflectionTexture.isPowerOfTwo = true;
 			m_ReflectionTexture.hideFlags = HideFlags.DontSave;
 			m_ReflectionTexture.filterMode = FilterMode.Bilinear;
@@ -186,7 +186,7 @@ public class MirrorReflection : MonoBehaviour
 				DestroyImmediate(m_ReflectionDepthTexture);
 			m_ReflectionDepthTexture = new RenderTexture(m_TextureSize, m_TextureSize, 0, RenderTextureFormat.RHalf);
 			// m_ReflectionDepthTexture = new RenderTexture(m_TextureSize, m_TextureSize, 0, RenderTextureFormat.R8);
-			m_ReflectionDepthTexture.name = "__MirrorReflectionDepth" + GetInstanceID();
+			m_ReflectionDepthTexture.name = "__MirrorReflectionDepth" + GetEntityId();
 			m_ReflectionDepthTexture.isPowerOfTwo = true;
 			m_ReflectionDepthTexture.hideFlags = HideFlags.DontSave;
 			m_ReflectionDepthTexture.filterMode = FilterMode.Bilinear;
@@ -198,7 +198,7 @@ public class MirrorReflection : MonoBehaviour
 		reflectionCamera = m_ReflectionCameras[currentCamera] as Camera;
 		if (!reflectionCamera) // catch both not-in-dictionary and in-dictionary-but-deleted-GO
 		{
-			GameObject go = new GameObject("Mirror Refl Camera id" + GetInstanceID() + " for " + currentCamera.GetInstanceID(), typeof(Camera), typeof(Skybox));
+			GameObject go = new GameObject("Mirror Refl Camera id" + GetEntityId() + " for " + currentCamera.GetEntityId(), typeof(Camera), typeof(Skybox));
 			reflectionCamera = go.GetComponent<Camera>();
 			reflectionCamera.enabled = false;
 			reflectionCamera.transform.position = transform.position;
