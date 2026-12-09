@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace UnityChanLive.EditorTools
+{
+    /// <summary>
+    /// Renders check images of the character without entering Play Mode, so the look
+    /// can be reviewed from a batch-mode run (do not pass -nographics):
+    ///   Unity -batchmode -quit -projectPath . -executeMethod UnityChanLive.EditorTools.LiveCapture.CaptureCharacter
+    /// Images are written to Captures/ at the project root (git-ignored).
+    /// </summary>
+    public static class LiveCapture
+    {
+        const string CharacterPrefab = "Assets/UnityChan/Prefabs/CandyRockStar.prefab";
+        const string DanceClipModel = "Assets/UnityChan/Animations/C86unitychan_001_SAK01_Final.fbx";
+        const int Width = 1280;
+        const int Height = 720;
+
+        struct Shot
+        {
+            public string name;
+            public float danceTime;   // < 0: rest pose
+            public float yaw;         // camera angle around the character, 0 = front
+            public bool closeUp;
+        }
+
+        [MenuItem("Live/Capture/Character Check Images")]
+        public static void CaptureCharacter()
+        {
+            var shots = new List<Shot>
+            {
+                new Shot { name = "01_rest_front", danceTime = -1, yaw = 0 },
+                new Shot { name = "02_rest_face", danceTime = -1, yaw = 0, closeUp = true },
+                new Shot { name = "03_rest_three_quarter", danceTime = -1, yaw = 35 },
+                new Shot { name = "04_dance_20s", danceTime = 20, yaw = 20 },
+                new Shot { name = "05_dance_60s", danceTime = 60, yaw = -25 },
+                new Shot { name = "06_dance_60s_face", danceTime = 60, yaw = -15, closeUp = true },
+            };
+
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPrefab);
+            if (prefab == null) { Debug.LogError("[Live] Missing " + CharacterPrefab); return; }
+            var character = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            var animator = character.GetComponent<Animator>();
+
+            var danceClip = FindClip(DanceClipModel);
+
+            // Lighting: a warm key light, a cool fill from the opposite side, and a
+            // magenta point light behind to check that additional lights reach the toon shader.
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.35f, 0.35f, 0.4f);
+            RenderSettings.skybox = null;
+            AddLight("Key Light", LightType.Directional, new Color(1f, 0.96f, 0.9f), 1.3f, new Vector3(35, -30, 0), Vector3.zero, true);
+            AddLight("Back Light", LightType.Point, new Color(1f, 0.3f, 0.8f), 4f, Vector3.zero, new Vector3(-1.0f, 2.0f, -1.5f), false).range = 5;
+
+            var camera = new GameObject("Capture Camera").AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.08f, 0.08f, 0.12f);
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = 100;
+
+            var outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Captures"));
+            Directory.CreateDirectory(outDir);
+
+            if (danceClip != null) AnimationMode.StartAnimationMode();
+            try
+            {
+                foreach (var shot in shots)
+                {
+                    if (shot.danceTime >= 0 && danceClip == null) continue;
+
+                    if (danceClip != null)
+                    {
+                        AnimationMode.BeginSampling();
+                        if (shot.danceTime >= 0) AnimationMode.SampleAnimationClip(character, danceClip, shot.danceTime);
+                        AnimationMode.EndSampling();
+                    }
+
+                    Frame(camera, animator, character.transform, shot);
+                    var path = Path.Combine(outDir, shot.name + ".png");
+                    Render(camera, path);
+                    Debug.Log("[Live] Captured " + path);
+                }
+            }
+            finally
+            {
+                if (AnimationMode.InAnimationMode()) AnimationMode.StopAnimationMode();
+            }
+        }
+
+        static AnimationClip FindClip(string modelPath)
+        {
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(modelPath))
+            {
+                var clip = asset as AnimationClip;
+                if (clip != null && !clip.name.StartsWith("__preview__")) return clip;
+            }
+            Debug.LogWarning("[Live] No animation clip found in " + modelPath);
+            return null;
+        }
+
+        static Light AddLight(string name, LightType type, Color color, float intensity, Vector3 euler, Vector3 position, bool shadows)
+        {
+            var light = new GameObject(name).AddComponent<Light>();
+            light.type = type;
+            light.color = color;
+            light.intensity = intensity;
+            light.transform.eulerAngles = euler;
+            light.transform.position = position;
+            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            return light;
+        }
+
+        // Points the camera at the character, using the hips to find where it faces.
+        static void Frame(Camera camera, Animator animator, Transform root, Shot shot)
+        {
+            var center = root.position + Vector3.up * 0.8f;
+            var forward = root.forward;
+            var head = root.position + Vector3.up * 1.35f;
+
+            if (animator != null && animator.isHuman)
+            {
+                var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                var l = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+                var r = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+                var h = animator.GetBoneTransform(HumanBodyBones.Head);
+                if (hips != null) center = new Vector3(hips.position.x, root.position.y + 0.8f, hips.position.z);
+                if (l != null && r != null)
+                {
+                    var right = r.position - l.position;
+                    right.y = 0;
+                    if (right.sqrMagnitude > 1e-6f) forward = Vector3.Cross(right.normalized, Vector3.up);
+                }
+                if (h != null) head = h.position + Vector3.up * 0.05f;
+            }
+
+            var dir = Quaternion.Euler(0, shot.yaw, 0) * forward;
+            if (shot.closeUp)
+            {
+                camera.fieldOfView = 20;
+                camera.transform.position = head + dir * 1.0f;
+                camera.transform.LookAt(head);
+            }
+            else
+            {
+                camera.fieldOfView = 30;
+                camera.transform.position = center + dir * 3.6f + Vector3.up * 0.1f;
+                camera.transform.LookAt(center);
+            }
+        }
+
+        static void Render(Camera camera, string path)
+        {
+            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            rt.Create();
+            try
+            {
+                var request = new RenderPipeline.StandardRequest();
+                if (RenderPipeline.SupportsRenderRequest(camera, request))
+                {
+                    request.destination = rt;
+                    RenderPipeline.SubmitRenderRequest(camera, request);
+                }
+                else
+                {
+                    camera.targetTexture = rt;
+                    camera.Render();
+                    camera.targetTexture = null;
+                }
+
+                var previous = RenderTexture.active;
+                RenderTexture.active = rt;
+                var image = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
+                image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                image.Apply();
+                RenderTexture.active = previous;
+                File.WriteAllBytes(path, image.EncodeToPNG());
+                Object.DestroyImmediate(image);
+            }
+            finally
+            {
+                rt.Release();
+                Object.DestroyImmediate(rt);
+            }
+        }
+    }
+}
