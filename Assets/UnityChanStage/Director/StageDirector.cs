@@ -17,13 +17,12 @@ public class StageDirector : MonoBehaviour
     // Camera points.
     public Transform[] cameraPoints;
 
-    // Exposed to animator.
+    // Exposed to animator. (The legacy ScreenOverlay effect was removed for URP.)
     public float overlayIntensity = 1.0f;
 
     // Objects to be controlled.
     GameObject musicPlayer;
     CameraSwitcher mainCameraSwitcher;
-    ScreenOverlay[] screenOverlays;
     GameObject[] objectsNeedsActivation;
     GameObject[] objectsOnTimeline;
 
@@ -34,7 +33,6 @@ public class StageDirector : MonoBehaviour
 
         var cameraRig = (GameObject)Instantiate(mainCameraRigPrefab);
         mainCameraSwitcher = cameraRig.GetComponentInChildren<CameraSwitcher>();
-        screenOverlays = cameraRig.GetComponentsInChildren<ScreenOverlay>();
 
         objectsNeedsActivation = new GameObject[prefabsNeedsActivation.Length];
         for (var i = 0; i < prefabsNeedsActivation.Length; i++)
@@ -45,15 +43,6 @@ public class StageDirector : MonoBehaviour
             objectsOnTimeline[i] = (GameObject)Instantiate(prefabsOnTimeline[i]);
 
         foreach (var p in miscPrefabs) Instantiate(p);
-    }
-
-    void Update()
-    {
-        foreach (var so in screenOverlays)
-        {
-            so.intensity = overlayIntensity;
-            so.enabled = overlayIntensity > 0.01f;
-        }
     }
 
     public void StartMusic()
