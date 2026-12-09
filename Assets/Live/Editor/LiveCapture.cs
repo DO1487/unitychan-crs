@@ -21,6 +21,8 @@ namespace UnityChanLive.EditorTools
         const string DanceClipModel = "Assets/UnityChan/Animations/C86unitychan_001_SAK01_Final.fbx";
         const int Width = 1280;
         const int Height = 720;
+        const int Supersample = 2;   // render size = output size x this, see Render
+        const int Msaa = 4;
 
         struct Shot
         {
@@ -66,6 +68,7 @@ namespace UnityChanLive.EditorTools
             camera.backgroundColor = new Color(0.08f, 0.08f, 0.12f);
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 100;
+            camera.allowMSAA = true;
 
             var outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Captures"));
             Directory.CreateDirectory(outDir);
@@ -214,10 +217,21 @@ namespace UnityChanLive.EditorTools
             }
         }
 
+        // Renders at twice the output size with 4x MSAA, then halves it with a bilinear blit
+        // (each output pixel averages 2x2 rendered pixels). URP takes the MSAA sample count
+        // from the target texture, so a plain RenderTexture would render without MSAA; the
+        // extra resolution keeps the thin toon outlines from breaking up into dots.
         static void Render(Camera camera, string path)
         {
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var rt = new RenderTexture(Width * Supersample, Height * Supersample, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+            {
+                antiAliasing = Msaa,
+                filterMode = FilterMode.Bilinear,
+            };
+            var output = new RenderTexture(Width, Height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
+            output.Create();
+            var previous = RenderTexture.active;
             try
             {
                 var request = new RenderPipeline.StandardRequest();
@@ -233,19 +247,22 @@ namespace UnityChanLive.EditorTools
                     camera.targetTexture = null;
                 }
 
-                var previous = RenderTexture.active;
-                RenderTexture.active = rt;
+                Graphics.Blit(rt, output); // also makes output the active render texture
+
+                RenderTexture.active = output;
                 var image = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
                 image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
                 image.Apply();
-                RenderTexture.active = previous;
                 File.WriteAllBytes(path, image.EncodeToPNG());
                 Object.DestroyImmediate(image);
             }
             finally
             {
+                RenderTexture.active = previous;
                 rt.Release();
                 Object.DestroyImmediate(rt);
+                output.Release();
+                Object.DestroyImmediate(output);
             }
         }
     }
