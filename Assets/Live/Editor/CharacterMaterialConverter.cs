@@ -153,24 +153,37 @@ namespace UnityChanLive.EditorTools
             SetFloat(m, "_Use_1stAs2nd", 1);
             var firstShade = Color.Lerp(Color.white, s.shadowColor, 0.75f);
             var secondShade = Color.Lerp(Color.white, s.shadowColor * 0.85f, 1.0f);
+            var baseStep = 0.55f;
+            var baseFeather = 0.05f;
+            var receiveShadows = !isOverlay;
             if (s.kind == Kind.Eye || isOverlay)
             {
                 // Eyes and overlays should never go dark.
                 firstShade = Color.Lerp(Color.white, s.shadowColor, 0.4f);
                 secondShade = firstShade;
             }
+            else if (s.kind == Kind.Skin)
+            {
+                // Faces read best with a light, soft shade and no self-shadowing:
+                // cast shadows on the face produce hard, faceted shapes.
+                firstShade = Color.Lerp(Color.white, s.shadowColor, 0.5f);
+                secondShade = firstShade;
+                baseStep = 0.4f;
+                baseFeather = 0.3f;
+                receiveShadows = false;
+            }
             firstShade.a = 1; secondShade.a = 1;
             SetColor(m, "_1st_ShadeColor", firstShade);
             SetColor(m, "_2nd_ShadeColor", secondShade);
-            SetFloat(m, "_BaseColor_Step", 0.55f);
-            SetFloat(m, "_BaseShade_Feather", 0.05f);
+            SetFloat(m, "_BaseColor_Step", baseStep);
+            SetFloat(m, "_BaseShade_Feather", baseFeather);
             SetFloat(m, "_ShadeColor_Step", 0.2f);
             SetFloat(m, "_1st2nd_Shades_Feather", 0.1f);
-            SetFloat(m, "_1st_ShadeColor_Step", 0.55f);
-            SetFloat(m, "_1st_ShadeColor_Feather", 0.05f);
+            SetFloat(m, "_1st_ShadeColor_Step", baseStep);
+            SetFloat(m, "_1st_ShadeColor_Feather", baseFeather);
             SetFloat(m, "_2nd_ShadeColor_Step", 0.2f);
             SetFloat(m, "_2nd_ShadeColor_Feather", 0.1f);
-            SetFloat(m, "_Set_SystemShadowsToBase", isOverlay ? 0 : 1);
+            SetFloat(m, "_Set_SystemShadowsToBase", receiveShadows ? 1 : 0);
             SetFloat(m, "_Tweak_SystemShadowsLevel", 0);
             SetFloat(m, "_GI_Intensity", 0.5f);
 
@@ -248,10 +261,14 @@ namespace UnityChanLive.EditorTools
             SetFloat(m, "_OUTLINE", 0);
             m.EnableKeyword("_OUTLINE_NML");
             m.DisableKeyword("_OUTLINE_POS");
-            SetFloat(m, "_Outline_Width", s.edgeThickness * 0.8f);
-            SetColor(m, "_Outline_Color", new Color(0.35f, 0.3f, 0.35f, 1));
+            // The original outline is 0.8 x diffuse^2; UTS gives _Outline_Color x base^2.
+            // Width is in model units (meters here) x 0.001.
+            SetFloat(m, "_Outline_Width", s.edgeThickness * 2.4f);
+            SetColor(m, "_Outline_Color", new Color(0.8f, 0.75f, 0.8f, 1));
             SetFloat(m, "_Is_BlendBaseColor", 1);
-            SetFloat(m, "_Is_LightColor_Outline", 1);
+            // The URP outline pass has no main light color and would fall back to
+            // ambient x _Unlit_Intensity (0), giving pure black, so ignore light color.
+            SetFloat(m, "_Is_LightColor_Outline", 0);
             SetFloat(m, "_Farthest_Distance", 100);
             SetFloat(m, "_Nearest_Distance", 0.5f);
             SetFloat(m, "_SPRDefaultUnlitColorMask", 15);
@@ -266,7 +283,9 @@ namespace UnityChanLive.EditorTools
                 SetFloat(m, "_TransparentEnabled", 1);
                 SetFloat(m, "_ClippingMode", 2); // Trans-clipping
                 SetFloat(m, "_IsBaseMapAlphaAsClippingMask", 1);
-                SetFloat(m, "_Clipping_Level", 0);
+                // Level 1 disables the alpha < 0.5 discard, so soft overlays such as the
+                // blush stay visible and blend like the original alpha-blended shaders.
+                SetFloat(m, "_Clipping_Level", 1);
                 SetFloat(m, "_Tweak_transparency", 0);
                 SetFloat(m, "_ZWriteMode", 0);
                 SetFloat(m, "_ZOverDrawMode", 0);
