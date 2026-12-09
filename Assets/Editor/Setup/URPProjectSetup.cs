@@ -140,7 +140,6 @@ public static class URPProjectSetup
     {
         return shaderName.StartsWith("Universal Render Pipeline/")
                || shaderName.StartsWith("Shader Graphs/")
-               || shaderName == "Toon"
-               || shaderName.StartsWith("Toon ");
+               || shaderName.StartsWith("Toon/");
     }
 }
