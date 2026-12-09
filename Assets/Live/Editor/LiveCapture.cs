@@ -78,6 +78,9 @@ namespace UnityChanLive.EditorTools
             if (danceClip != null && animator != null)
             {
                 animator.applyRootMotion = false;
+                // The prefab uses CullUpdateTransforms; nothing has rendered the character
+                // yet in a batch run, so the graph would leave every bone at rest.
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 graph = PlayableGraph.Create("LiveCapture");
                 graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
                 var output = AnimationPlayableOutput.Create(graph, "Dance", animator);
@@ -90,22 +93,63 @@ namespace UnityChanLive.EditorTools
             {
                 foreach (var shot in shots)
                 {
-                    if (shot.danceTime >= 0)
+                    var baked = new List<SkinnedMeshRenderer>();
+                    var standIns = new List<GameObject>();
+                    try
                     {
-                        if (!graph.IsValid()) continue;
-                        clipPlayable.SetTime(shot.danceTime);
-                        graph.Evaluate();
-                    }
+                        if (shot.danceTime >= 0)
+                        {
+                            if (!graph.IsValid()) continue;
+                            clipPlayable.SetTime(shot.danceTime);
+                            graph.Evaluate();
+                            BakeSkinnedMeshes(character, baked, standIns);
+                        }
 
-                    Frame(camera, animator, character.transform, shot);
-                    var path = Path.Combine(outDir, shot.name + ".png");
-                    Render(camera, path);
-                    Debug.Log("[Live] Captured " + path);
+                        Frame(camera, animator, character.transform, shot);
+                        var path = Path.Combine(outDir, shot.name + ".png");
+                        Render(camera, path);
+                        Debug.Log("[Live] Captured " + path);
+                    }
+                    finally
+                    {
+                        foreach (var go in standIns)
+                        {
+                            Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh);
+                            Object.DestroyImmediate(go);
+                        }
+                        foreach (var smr in baked) smr.enabled = true;
+                    }
                 }
             }
             finally
             {
                 if (graph.IsValid()) graph.Destroy();
+            }
+        }
+
+        // Skinning normally runs in the player loop, which does not tick inside a batch-mode
+        // method: without this the meshes keep their rest-pose skin and only follow their
+        // root bones (gloves and shoes fly off, arms stay in the T-pose). BakeMesh skins on
+        // demand, so each skinned mesh is replaced by a baked stand-in for the shot.
+        // Meshes without bones (the face parts, blendshapes only) already follow their
+        // parent bone and are left alone: baking them misplaces the face.
+        static void BakeSkinnedMeshes(GameObject character, List<SkinnedMeshRenderer> baked, List<GameObject> standIns)
+        {
+            foreach (var smr in character.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!smr.enabled || smr.sharedMesh == null || smr.bones.Length == 0) continue;
+                var mesh = new Mesh { name = smr.sharedMesh.name + " (baked)" };
+                smr.BakeMesh(mesh); // in the renderer's position and rotation, without its scale
+                var go = new GameObject(smr.name + " (baked)");
+                go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterials = smr.sharedMaterials;
+                renderer.shadowCastingMode = smr.shadowCastingMode;
+                renderer.receiveShadows = smr.receiveShadows;
+                smr.enabled = false;
+                baked.Add(smr);
+                standIns.Add(go);
             }
         }
 
