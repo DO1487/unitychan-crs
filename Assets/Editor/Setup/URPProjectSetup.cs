@@ -87,20 +87,21 @@ public static class URPProjectSetup
         ReportMaterials();
     }
 
-    // Re-saves every asset under Assets/ in the current serialization format. The 2017-era
-    // prefabs and scenes are below Unity 6's minimum serialized version and ask for a re-save.
+    // Re-saves every asset under Assets/ and ProjectSettings/ in the current serialization format.
+    // The 2017-era files are below Unity 6's minimum serialized version and ask for a re-save.
+    // Prefabs that still reference deleted scripts cannot be saved and are left as they are.
     public static void ReserializeAssets()
     {
         var paths = new List<string>();
         foreach (var path in AssetDatabase.GetAllAssetPaths())
         {
-            if (path.StartsWith("Assets/"))
+            if (path.StartsWith("Assets/") || path.StartsWith("ProjectSettings/"))
                 paths.Add(path);
         }
 
         AssetDatabase.ForceReserializeAssets(paths);
         AssetDatabase.SaveAssets();
-        Debug.Log(k_LogPrefix + "Reserialized " + paths.Count + " assets under Assets/");
+        Debug.Log(k_LogPrefix + "Reserialized " + paths.Count + " assets under Assets/ and ProjectSettings/");
     }
 
     // Logs every material in Assets/ with its shader, flagging the ones that are not URP shaders.

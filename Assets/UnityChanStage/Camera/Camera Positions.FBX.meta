@@ -1,108 +1,263 @@
 fileFormatVersion: 2
 guid: e980c8941053f4e35909b6162a75e1a7
 ModelImporter:
-  serializedVersion: 16
-  fileIDToRecycleName:
-    100000: //RootNode
-    100002: campos_BL01
-    100004: campos_BR01
-    100006: campos_C01
-    100008: campos_C02
-    100010: campos_C03
-    100012: campos_C04
-    100014: campos_C05
-    100016: campos_L01
-    100018: campos_L02
-    100020: campos_L03
-    100022: campos_L04
-    100024: campos_L05
-    100026: campos_L06
-    100028: campos_L07
-    100030: campos_R01
-    100032: campos_R02
-    100034: campos_R03
-    100036: campos_R04
-    100038: campos_R05
-    100040: campos_R06
-    100042: campos_R07
-    100044: camposRoot
-    100046: UnityAXIS
-    400000: //RootNode
-    400002: campos_BL01
-    400004: campos_BR01
-    400006: campos_C01
-    400008: campos_C02
-    400010: campos_C03
-    400012: campos_C04
-    400014: campos_C05
-    400016: campos_L01
-    400018: campos_L02
-    400020: campos_L03
-    400022: campos_L04
-    400024: campos_L05
-    400026: campos_L06
-    400028: campos_L07
-    400030: campos_R01
-    400032: campos_R02
-    400034: campos_R03
-    400036: campos_R04
-    400038: campos_R05
-    400040: campos_R06
-    400042: campos_R07
-    400044: camposRoot
-    400046: UnityAXIS
-    9500000: //RootNode
+  serializedVersion: 24600
+  internalIDToNameTable:
+  - first:
+      1: 100000
+    second: //RootNode
+  - first:
+      1: 100002
+    second: campos_BL01
+  - first:
+      1: 100004
+    second: campos_BR01
+  - first:
+      1: 100006
+    second: campos_C01
+  - first:
+      1: 100008
+    second: campos_C02
+  - first:
+      1: 100010
+    second: campos_C03
+  - first:
+      1: 100012
+    second: campos_C04
+  - first:
+      1: 100014
+    second: campos_C05
+  - first:
+      1: 100016
+    second: campos_L01
+  - first:
+      1: 100018
+    second: campos_L02
+  - first:
+      1: 100020
+    second: campos_L03
+  - first:
+      1: 100022
+    second: campos_L04
+  - first:
+      1: 100024
+    second: campos_L05
+  - first:
+      1: 100026
+    second: campos_L06
+  - first:
+      1: 100028
+    second: campos_L07
+  - first:
+      1: 100030
+    second: campos_R01
+  - first:
+      1: 100032
+    second: campos_R02
+  - first:
+      1: 100034
+    second: campos_R03
+  - first:
+      1: 100036
+    second: campos_R04
+  - first:
+      1: 100038
+    second: campos_R05
+  - first:
+      1: 100040
+    second: campos_R06
+  - first:
+      1: 100042
+    second: campos_R07
+  - first:
+      1: 100044
+    second: camposRoot
+  - first:
+      1: 100046
+    second: UnityAXIS
+  - first:
+      4: 400000
+    second: //RootNode
+  - first:
+      4: 400002
+    second: campos_BL01
+  - first:
+      4: 400004
+    second: campos_BR01
+  - first:
+      4: 400006
+    second: campos_C01
+  - first:
+      4: 400008
+    second: campos_C02
+  - first:
+      4: 400010
+    second: campos_C03
+  - first:
+      4: 400012
+    second: campos_C04
+  - first:
+      4: 400014
+    second: campos_C05
+  - first:
+      4: 400016
+    second: campos_L01
+  - first:
+      4: 400018
+    second: campos_L02
+  - first:
+      4: 400020
+    second: campos_L03
+  - first:
+      4: 400022
+    second: campos_L04
+  - first:
+      4: 400024
+    second: campos_L05
+  - first:
+      4: 400026
+    second: campos_L06
+  - first:
+      4: 400028
+    second: campos_L07
+  - first:
+      4: 400030
+    second: campos_R01
+  - first:
+      4: 400032
+    second: campos_R02
+  - first:
+      4: 400034
+    second: campos_R03
+  - first:
+      4: 400036
+    second: campos_R04
+  - first:
+      4: 400038
+    second: campos_R05
+  - first:
+      4: 400040
+    second: campos_R06
+  - first:
+      4: 400042
+    second: campos_R07
+  - first:
+      4: 400044
+    second: camposRoot
+  - first:
+      4: 400046
+    second: UnityAXIS
+  - first:
+      95: 9500000
+    second: //RootNode
+  externalObjects: {}
   materials:
-    importMaterials: 0
+    materialImportMode: 0
     materialName: 0
     materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 1
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
+    resampleCurves: 1
     optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
     motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
     animationCompression: 1
-    animationRotationError: .5
-    animationPositionError: .5
-    animationScaleError: .5
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
     animationWrapMode: 0
     extraExposedTransformPaths: []
+    extraUserProperties: []
     clipAnimations: []
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: .00999999978
+    globalScale: 0.01
     meshCompression: 0
     addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 0
+    importVisibility: 0
     importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 0
+    fileIdsGeneration: 1
     swapUVChannels: 0
     generateSecondaryUV: 0
     useFileUnits: 1
-    optimizeMeshForGPU: 1
+    keepQuads: 0
     weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 1
     secondaryUVAngleDistortion: 8
     secondaryUVAreaDistortion: 15.000001
     secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 0
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
     secondaryUVPackMargin: 4
+    useFileScale: 0
+    strictVertexDataChecks: 0
   tangentSpace:
     normalSmoothAngle: 60
-    splitTangentsAcrossUV: 1
     normalImportMode: 0
-    tangentImportMode: 1
+    tangentImportMode: 4
+    normalCalculationMode: 0
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 1
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 1
+  referencedClips: []
   importAnimation: 0
-  copyAvatar: 0
   humanDescription:
+    serializedVersion: 3
     human: []
     skeleton: []
-    armTwist: .5
-    foreArmTwist: .5
-    upperLegTwist: .5
-    legTwist: .5
-    armStretch: .0500000007
-    legStretch: .0500000007
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
     feetSpacing: 0
+    globalScale: 0.01
     rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 0
   lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
   animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 0
+  importBlendShapeDeformPercent: 0
+  remapMaterialsIfMaterialImportModeIsNone: 1
   additionalBone: 0
   userData: 
+  assetBundleName: 
+  assetBundleVariant: 
