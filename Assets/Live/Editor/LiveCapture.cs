@@ -3,6 +3,8 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 using UnityEngine.Rendering;
 
 namespace UnityChanLive.EditorTools
@@ -50,13 +52,14 @@ namespace UnityChanLive.EditorTools
 
             var danceClip = FindClip(DanceClipModel);
 
-            // Lighting: a warm key light, a cool fill from the opposite side, and a
-            // magenta point light behind to check that additional lights reach the toon shader.
+            // Lighting: a warm key light from the front left (the character faces +Z, so the
+            // light travels toward -Z), and a magenta point light behind on the right to check
+            // that additional lights reach the toon shader.
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.35f, 0.35f, 0.4f);
             RenderSettings.skybox = null;
-            AddLight("Key Light", LightType.Directional, new Color(1f, 0.96f, 0.9f), 1.3f, new Vector3(35, -30, 0), Vector3.zero, true);
-            AddLight("Back Light", LightType.Point, new Color(1f, 0.3f, 0.8f), 4f, Vector3.zero, new Vector3(-1.0f, 2.0f, -1.5f), false).range = 5;
+            AddLight("Key Light", LightType.Directional, new Color(1f, 0.96f, 0.9f), 1.3f, new Vector3(35, 150, 0), Vector3.zero, true);
+            AddLight("Back Light", LightType.Point, new Color(1f, 0.2f, 0.8f), 12f, Vector3.zero, new Vector3(-1.2f, 1.8f, -1.2f), false).range = 6;
 
             var camera = new GameObject("Capture Camera").AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
@@ -67,18 +70,31 @@ namespace UnityChanLive.EditorTools
             var outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Captures"));
             Directory.CreateDirectory(outDir);
 
-            if (danceClip != null) AnimationMode.StartAnimationMode();
+            // Humanoid clips must be evaluated through a PlayableGraph so that the muscle
+            // curves are retargeted onto the avatar (AnimationMode sampling only moves
+            // the generic transform curves).
+            PlayableGraph graph = default;
+            AnimationClipPlayable clipPlayable = default;
+            if (danceClip != null && animator != null)
+            {
+                animator.applyRootMotion = false;
+                graph = PlayableGraph.Create("LiveCapture");
+                graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+                var output = AnimationPlayableOutput.Create(graph, "Dance", animator);
+                clipPlayable = AnimationClipPlayable.Create(graph, danceClip);
+                clipPlayable.SetApplyFootIK(true);
+                output.SetSourcePlayable(clipPlayable);
+            }
+
             try
             {
                 foreach (var shot in shots)
                 {
-                    if (shot.danceTime >= 0 && danceClip == null) continue;
-
-                    if (danceClip != null)
+                    if (shot.danceTime >= 0)
                     {
-                        AnimationMode.BeginSampling();
-                        if (shot.danceTime >= 0) AnimationMode.SampleAnimationClip(character, danceClip, shot.danceTime);
-                        AnimationMode.EndSampling();
+                        if (!graph.IsValid()) continue;
+                        clipPlayable.SetTime(shot.danceTime);
+                        graph.Evaluate();
                     }
 
                     Frame(camera, animator, character.transform, shot);
@@ -89,7 +105,7 @@ namespace UnityChanLive.EditorTools
             }
             finally
             {
-                if (AnimationMode.InAnimationMode()) AnimationMode.StopAnimationMode();
+                if (graph.IsValid()) graph.Destroy();
             }
         }
 
